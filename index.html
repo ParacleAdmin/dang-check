@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>당류 체크</title>
 <meta name="claude:search" content="카페와 편의점 제품의 당류, 탄수화물, 칼로리, 카페인을 한눈에 비교하는 모바일 목록 앱. 브랜드를 고르고 당류 낮은 순으로 정렬하거나 필터로 좁혀 보며, 제품마다 들어간 감미료가 괜찮은지 신호등 색으로 보여준다. 감미료 가이드와 영양성분 라벨 읽는 법도 담았고, 공식 자료로 확인한 값에는 출처와 확인 날짜가 붙는 영양 정보 조회 도구.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#c2255c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#5c1430" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="당류 체크">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -17,6 +24,14 @@ body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(-
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.inst{flex:none;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#8f1a44;border:0;border-radius:999px;padding:9px 16px 9px 12px;min-height:44px;font-weight:700;font-size:15px;margin-bottom:2px}
+.inst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.steps{margin:14px 0 6px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--hd);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.steps .k{display:inline-block;border:1.5px solid var(--line);border-radius:8px;padding:0 6px;font-weight:600;white-space:nowrap}
+.ihn{color:var(--mute);font-size:14px;margin:8px 0 16px}
 header{background:var(--hd);color:var(--hdink);padding:18px max(16px,4vw) 0}
 .wrap{max-width:860px;margin:0 auto}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -184,6 +199,7 @@ form .ck input{width:22px;height:22px;min-height:0}
     <h1>당류 체크</h1>
     <p class="tag">카페·편의점에서 바로 고르는 당류·탄수화물·칼로리·카페인</p>
    </div>
+   <button class="inst" id="install" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>앱 설치</button>
   </div>
   <nav>
    <a href="#" id="tab-list" aria-current="page">제품</a>
@@ -260,6 +276,12 @@ form .ck input{width:22px;height:22px;min-height:0}
  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" id="sheet"></div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="ov" id="ih" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ihT">
+ <div class="sh-top"><h2 id="ihT" style="margin:0;font-size:22px">홈 화면에 앱 설치</h2><button class="x" type="button" data-ihc aria-label="닫기">×</button></div>
+ <ol class="steps" id="ihSteps"></ol>
+ <p class="ihn">설치하면 앱처럼 홈 화면에서 바로 열려요. 한 번 열어 둔 목록은 인터넷이 없어도 볼 수 있어요. 가공식품은 '가공식품' 목록을 한 번 열어 두면 저장돼요.</p>
+ <button class="btn pri" type="button" data-ihc style="width:100%">알겠어요</button>
+</div></div>
 
 <script>
 {
@@ -678,6 +700,32 @@ function pushFoods(txt){
   const it={id,b:x[0],k:x[1]==='d'?'d':'f',n:x[2],s:String(x[3]||''),sg:x[4],cb:x[5],kc:x[6],cf:null,pr:x[7],ft:x[8],sat:x[9],na:x[10],mk:String(x[11]||''),sw:[],nt:String(x[12]||''),vd:String(x[13]||''),odd:x[14]||'',chk:!x[14],src:FSRC};
   it.sk=skey(it);BASE.push(it)}
 }
+/* ---------- 앱 설치 ---------- */
+const UA=navigator.userAgent;
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(UA);
+const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(UA);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let bip=null;
+function showInstall(){$('install').hidden=!!window.claude||standalone()||!(bip||isIOS||isAndroid)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;showInstall()});
+addEventListener('appinstalled',()=>{bip=null;showInstall();toast('홈 화면에 설치했어요.')});
+function installSteps(){
+ if(inApp)return [`지금은 앱 안의 브라우저로 열려 있어서 바로 설치할 수 없어요.`,`오른쪽 위나 아래의 <span class="k">⋮</span> 또는 <span class="k">…</span> 메뉴에서 <b>다른 브라우저로 열기</b>를 누르세요.`,isIOS?`Safari에서 열리면 <b>앱 설치</b>를 다시 누르세요.`:`Chrome이나 삼성 인터넷에서 열리면 <b>앱 설치</b>를 다시 누르세요.`];
+ if(isIOS)return [`화면 아래쪽(아이패드는 위쪽)의 <span class="k">공유 ⬆︎</span> 버튼을 누르세요.`,`목록을 내려서 <b>홈 화면에 추가</b>를 누르세요.`,`오른쪽 위의 <b>추가</b>를 누르면 홈 화면에 '당류 체크'가 생겨요.`];
+ return [`브라우저 오른쪽 위(삼성 인터넷은 아래)의 <span class="k">⋮</span> 또는 <span class="k">≡</span> 메뉴를 누르세요.`,`<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요.`,`<b>설치</b>(또는 <b>추가</b>)를 누르면 홈 화면에 '당류 체크'가 생겨요.`];
+}
+function openInstallHelp(){$('ihSteps').innerHTML=installSteps().map(t=>`<li><span>${t}</span></li>`).join('');lastFocus=document.activeElement;$('ih').hidden=false;document.body.style.overflow='hidden';$('ih').querySelector('[data-ihc]').focus()}
+function closeInstallHelp(){$('ih').hidden=true;document.body.style.overflow='';lastFocus?.focus?.()}
+$('install').addEventListener('click',async()=>{
+ if(bip){const e=bip;bip=null;e.prompt();try{const c=await e.userChoice;if(c.outcome!=='accepted')bip=null}catch(_){}showInstall();return}
+ openInstallHelp();
+});
+$('ih').addEventListener('click',e=>{if(e.target===$('ih')||e.target.closest('[data-ihc]'))closeInstallHelp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ih').hidden)closeInstallHelp()});
+showInstall();
+if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 /* 가공식품은 양이 많아서 필요할 때만 불러와요 */
 function wantsDb(){
  if(st.q.trim()&&!st.pick)return true;
@@ -687,7 +735,7 @@ function wantsDb(){
 }
 async function loadDb(){
  dbState='loading';dbKB=0;render();
- try{pushFoods(await getText('db.json',kb=>{dbKB+=kb;render()}));dbState='done'}
+ try{pushFoods(await getText('db.json?v='+DBN,kb=>{dbKB+=kb;render()}));dbState='done'}
  catch(e){dbState='error'}
  bump();render();if(openId&&!$('ov').hidden&&!$('ef'))openSheet(openId);
 }
