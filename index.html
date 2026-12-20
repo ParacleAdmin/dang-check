@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>당류 체크</title>
+<title>당류 체크 – 카페·편의점 메뉴 당류·칼로리 한눈에 비교</title>
+<meta name="description" content="스타벅스·메가커피·이디야·빽다방·커피빈 등 카페 메뉴와 편의점 음료, 가공식품 10만 개의 당류·탄수화물·칼로리·카페인을 한눈에 비교해요. 당류 0g 제로 음료 찾기, 감미료(알룰로스·에리스리톨·말티톨) 혈당 영향 가이드까지.">
+<link rel="canonical" href="https://paracleadmin.github.io/dang-check/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="당류 체크">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="당류 체크 – 카페·편의점 메뉴 당류·칼로리 한눈에 비교">
+<meta property="og:description" content="스타벅스·메가커피·이디야·빽다방·커피빈 등 카페 메뉴와 편의점 음료, 가공식품 10만 개의 당류·탄수화물·칼로리·카페인을 한눈에 비교해요. 당류 0g 제로 음료 찾기, 감미료(알룰로스·에리스리톨·말티톨) 혈당 영향 가이드까지.">
+<meta property="og:url" content="https://paracleadmin.github.io/dang-check/">
+<meta property="og:image" content="https://paracleadmin.github.io/dang-check/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"당류 체크","url":"https://paracleadmin.github.io/dang-check/","applicationCategory":"HealthApplication","operatingSystem":"Android, iOS, Windows, macOS","inLanguage":"ko","description":"스타벅스·메가커피·이디야·빽다방·커피빈 등 카페 메뉴와 편의점 음료, 가공식품 10만 개의 당류·탄수화물·칼로리·카페인을 한눈에 비교해요. 당류 0g 제로 음료 찾기, 감미료(알룰로스·에리스리톨·말티톨) 혈당 영향 가이드까지.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <meta name="claude:search" content="카페와 편의점 제품의 당류, 탄수화물, 칼로리, 카페인을 한눈에 비교하는 모바일 목록 앱. 브랜드를 고르고 당류 낮은 순으로 정렬하거나 필터로 좁혀 보며, 제품마다 들어간 감미료가 괜찮은지 신호등 색으로 보여준다. 감미료 가이드와 영양성분 라벨 읽는 법도 담았고, 공식 자료로 확인한 값에는 출처와 확인 날짜가 붙는 영양 정보 조회 도구.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -423,7 +436,9 @@ const $=i=>document.getElementById(i);
 const LS='dangcheck.v1';
 let local={};try{local=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){local={}}
 let remote={},db=null,dbMode='wait';
-let admin=!window.claude; // 파일로 직접 연 개인 사본은 관리 모드
+/* 공개 사이트에서는 보기 전용. 주소 끝에 ?edit=1 을 붙여 열면 이 기기에서만 수정 모드가 켜지고, ?edit=0 이면 꺼져요. */
+try{const e=new URLSearchParams(location.search).get('edit');if(e==='1')localStorage.setItem('dangcheck.v1.admin','1');if(e==='0')localStorage.removeItem('dangcheck.v1.admin')}catch(_){}
+let admin=!window.claude&&(location.protocol==='file:'||(()=>{try{return localStorage.getItem('dangcheck.v1.admin')==='1'}catch(_){return false}})());
 const U=()=>({...local,...remote});
 const persistLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
 let favs=new Set();try{favs=new Set(JSON.parse(localStorage.getItem(LS+'.fav')||'[]'))}catch(e){favs=new Set()}
