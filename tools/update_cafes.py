@@ -91,9 +91,9 @@ def mega():
                 t = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', li)))
                 k = 'f' if c == 2 else 'd'
                 size = num(r'컵용량\s*:\s*([0-9.,]+\s*\w+)', t) or ('1개' if k == 'f' else '1잔')
-                r = rec('mg', k, name + (f' ({temp})' if temp else ''), size, num(r'당류\s*([0-9.]+)', t), None,
+                r = rec('mg', k, name + (f' ({temp})' if temp else ''), size, num(r'당류\s*([0-9.]+)', t), num(r'탄수화물\s*([0-9.]+)', t),
                         num(r'1회 제공량\s*([0-9.]+)\s*kcal', t), num(r'카페인\s*([0-9.]+)', t), num(r'단백질\s*([0-9.]+)', t),
-                        None, num(r'포화지방\s*([0-9.]+)', t), num(r'나트륨\s*([0-9.]+)', t), '메가MGC커피 공식 홈페이지 메뉴 영양정보')
+                        num(r'(?<!포화)지방\s*([0-9.]+)', t), num(r'포화지방\s*([0-9.]+)', t), num(r'나트륨\s*([0-9.]+)', t), '메가MGC커피 공식 홈페이지 메뉴 영양정보')
                 if r:
                     out.append(r)
             if new == 0:
