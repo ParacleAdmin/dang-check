@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>당류 체크</title>
+<meta name="claude:search" content="카페와 편의점 제품의 당류, 탄수화물, 칼로리, 카페인을 한눈에 비교하는 모바일 목록 앱. 브랜드를 고르고 당류 낮은 순으로 정렬하거나 필터로 좁혀 보며, 제품마다 들어간 감미료가 괜찮은지 신호등 색으로 보여준다. 감미료 가이드와 영양성분 라벨 읽는 법도 담았고, 공식 자료로 확인한 값에는 출처와 확인 날짜가 붙는 영양 정보 조회 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131315);--ink:light-dark(#141416,#f1f1f3);--mute:light-dark(#5b5d65,#a4a6ae);--line:light-dark(#e5e5ea,#2b2b31);--soft:light-dark(#f4f3f6,#1d1d22);--card:light-dark(#ffffff,#18181c);--hd:light-dark(#c2255c,#5c1430);--hdink:#fff;--g:light-dark(#1b8a4c,#3fc27a);--y:light-dark(#c98a00,#f0b429);--r:light-dark(#d6303a,#ff6b6b);--gb:light-dark(#e3f5ea,#13301f);--yb:light-dark(#fdf3d8,#3a2e0c);--rb:light-dark(#fde4e5,#3d1518);--pb:light-dark(#ece9f6,#25213a);--p:light-dark(#5b4bb7,#a99cf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+header{background:var(--hd);color:var(--hdink);padding:18px max(16px,4vw) 0}
+.wrap{max-width:860px;margin:0 auto}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+.tag{margin:6px 0 0;opacity:.9;font-size:15px}
+nav{display:flex;gap:4px;margin-top:16px}
+nav a{color:var(--hdink);text-decoration:none;padding:10px 16px;border-radius:12px 12px 0 0;font-weight:600;opacity:.85;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:14px max(16px,4vw) 40px}
+.search{position:relative}
+.search input{width:100%;font-size:16px;padding:12px 14px 12px 42px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);min-height:48px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mute)}
+.scroll{overflow-x:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.row{display:flex;gap:6px;padding:10px 0 2px;align-items:center}
+.row.wrapr{flex-wrap:wrap}
+.lbl{font-size:13px;color:var(--mute);flex:none;padding-right:2px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 4px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px;flex:1}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;min-height:40px;font-size:14px;color:var(--mute);font-weight:600;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sum{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0 8px;font-size:14px;color:var(--mute)}
+.sum b{color:var(--ink)}
+.dotk{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.sum .add{margin-left:auto;border:1.5px dashed var(--line);background:none;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:600;color:var(--ink)}
+ul#list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.it{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.it .main{flex:1;display:flex;gap:12px;align-items:flex-start;text-align:start;background:none;border:0;padding:12px 4px 12px 12px;border-radius:16px}
+.badge{flex:none;width:58px;height:58px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.badge b{font-size:22px;font-variant-numeric:tabular-nums}
+.badge small{font-size:12px;margin-top:3px;font-weight:600}
+.lv-g{background:var(--gb);color:var(--g)}.lv-y{background:var(--yb);color:var(--y)}.lv-r{background:var(--rb);color:var(--r)}
+.tx{display:flex;flex-direction:column;gap:2px;flex:1}
+.nm{font-weight:700;font-size:16px;line-height:1.3}
+.sub{font-size:13px;color:var(--mute)}
+.nums{font-size:14px;font-variant-numeric:tabular-nums;margin-top:2px}
+.nums span{white-space:nowrap}
+.nums .on{font-weight:700;color:var(--ink)}
+.nums span:not(.on){color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.sw,.flag{font-size:13px;border-radius:6px;padding:2px 7px;font-weight:600}
+.g-ok,.g-mid{background:var(--gb);color:var(--g)}
+.g-warn{background:var(--yb);color:var(--y)}
+.g-debate{background:var(--pb);color:var(--p)}
+.g-bad,.flag{background:var(--rb);color:var(--r)}
+.flag.ok{background:var(--soft);color:var(--mute)}
+.flag.vf{background:var(--gb);color:var(--g)}
+.notice{font-size:14px;line-height:1.5;background:var(--soft);border-radius:12px;padding:10px 12px;margin:12px 0 0}
+.srcbox{font-size:14px;border-radius:10px;padding:9px 11px;margin-top:12px;background:var(--soft);color:var(--mute)}
+.srcbox b{color:var(--ink)}
+.srcbox.vf{background:var(--gb)}
+.srcbox.vf b{color:var(--g)}
+.morebtn{display:block;width:100%;margin-top:10px}
+.err{color:var(--r);font-size:14px;margin:8px 0 0;min-height:1em}
+.legal{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;font-size:13px;color:var(--mute);line-height:1.6}
+.legal p{margin:0 0 8px}
+.legal b{color:var(--ink)}
+.fav{flex:none;width:48px;border:0;background:none;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;border-radius:0 16px 16px 0}
+.fav svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:1.8}
+.fav[aria-pressed=true] svg{fill:var(--y);stroke:var(--y)}
+.pick{margin-top:12px}
+.pick h2{font-size:15px;color:var(--mute);font-weight:600;margin:18px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px;min-height:104px}
+.tiles.two .tile{flex-direction:row;align-items:center;min-height:72px;gap:10px}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile:active{background:var(--soft)}
+.mono{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:-.03em}
+.c-cafe{background:light-dark(#f2e4d8,#3b2a1e);color:light-dark(#7a4626,#eac3a1)}
+.c-store{background:var(--pb);color:var(--p)}
+.c-all{background:var(--hd);color:#fff}
+.c-fav{background:var(--yb);color:var(--y)}
+.c-fav svg{width:20px;height:20px;fill:currentColor;stroke:currentColor}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;display:block}
+.ico text{font:700 12.5px "IBM Plex Sans KR",sans-serif;letter-spacing:-.03em}
+.ico.c-cafe{background:light-dark(#f2e4d8,#3b2a1e)}
+.c-cafe .body{fill:light-dark(#8a5030,#d09468)}
+.c-cafe .hdl{fill:none;stroke:light-dark(#8a5030,#d09468);stroke-width:3;stroke-linecap:round}
+.c-cafe .stm{fill:none;stroke:light-dark(#c29a7c,#8c6a52);stroke-width:2;stroke-linecap:round}
+.c-cafe .sauc{stroke:light-dark(#c29a7c,#8c6a52);stroke-width:2.5;stroke-linecap:round}
+.c-cafe text{fill:light-dark(#fff,#2a1a10)}
+.ico.c-store{background:var(--pb)}
+.c-store .body{fill:var(--p)}
+.c-store .awn{fill:light-dark(#fff,#e9e4ff);stroke:var(--p);stroke-width:1.6;stroke-linejoin:round}
+.c-store .str{stroke:var(--p);stroke-width:1.6}
+.c-store text{fill:light-dark(#fff,#1a1530)}
+.tn{font-weight:700;font-size:16px;line-height:1.25;display:block}
+.tc{font-size:13px;color:var(--mute);display:block;line-height:1.35}
+.cur{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 10px 10px 12px;border-radius:16px;background:var(--soft)}
+.cur .tn{font-size:18px}
+.cur .btn{margin-left:auto;flex:none;padding:8px 14px}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:16px}
+.foot{margin-top:22px;font-size:13px;color:var(--mute);line-height:1.6}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:620px;max-height:92%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px max(16px,4vw) 24px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px;max-height:88%}}
+.sh-top{display:flex;gap:12px;align-items:flex-start}
+.sh-top h2{margin:0;font-size:22px;line-height:1.2}
+.x{margin-left:auto;flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);font-size:22px;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 6px}
+.grid div{background:var(--soft);border-radius:12px;padding:10px 8px;text-align:center}
+.grid b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.grid span{font-size:13px;color:var(--mute)}
+.grid.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.s3 b{font-size:17px}
+.bar{margin:14px 0 4px}
+.bar .t{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.bar .tr{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar .fl{height:100%;border-radius:6px}
+.sh h3{font-size:15px;margin:18px 0 6px}
+.swl{display:grid;gap:6px}
+.swl div{background:var(--soft);border-radius:10px;padding:9px 11px;font-size:14px}
+.swl b{margin-right:6px}
+.note{font-size:14px;background:var(--yb);border-radius:10px;padding:9px 11px;margin-top:10px}
+.est{font-size:13px;color:var(--mute);margin-top:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.dan{color:var(--r)}
+form .fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+form label.w{grid-column:1/-1}
+form input,form select{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);min-height:44px;color:var(--ink)}
+form .ck{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--ink);grid-column:1/-1;min-height:44px}
+form .ck input{width:22px;height:22px;min-height:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw}
+.toast[hidden]{display:none}
+/* guide */
+.gd h2{font-size:24px;line-height:1.2;margin:22px 0 4px}
+.gd h2:first-child{margin-top:8px}
+.gd p.lead{color:var(--mute);margin:0 0 12px;font-size:15px}
+.tiers{display:grid;gap:10px}
+.tier{border-radius:16px;padding:14px}
+.tier h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.tier .k{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--bg)}
+.tier dl{margin:0;display:grid;gap:8px}
+.tier dt{font-weight:700}
+.tier dd{margin:0;font-size:15px}
+.t-ok{background:var(--gb)}.t-ok h3{color:var(--g)}
+.t-mid{background:var(--gb)}.t-mid h3{color:var(--g)}
+.t-warn{background:var(--yb)}.t-warn h3{color:var(--y)}
+.t-debate{background:var(--pb)}.t-debate h3{color:var(--p)}
+.t-bad{background:var(--rb)}.t-bad h3{color:var(--r)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.cards div{background:var(--soft);border-radius:14px;padding:14px}
+.cards b{display:block;font-size:17px;margin-bottom:4px}
+.cards p{margin:0;font-size:15px}
+.big{font-size:34px;font-weight:700;line-height:1.1;display:block}
+.gd ol{padding-left:20px;margin:0}
+.gd li{margin:6px 0}
+.src{font-size:13px;color:var(--mute);margin-top:6px}
+@media(prefers-reduced-motion:no-preference){.chip,.seg button,.fav svg{transition:background .15s,color .15s,fill .15s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>당류 체크</h1>
+    <p class="tag">카페·편의점에서 바로 고르는 당류·탄수화물·칼로리·카페인</p>
+   </div>
+  </div>
+  <nav>
+   <a href="#" id="tab-list" aria-current="page">제품</a>
+   <a href="#guide" id="tab-guide">감미료 가이드</a>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="v-list">
+  <div class="search">
+   <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+   <input id="q" type="search" placeholder="제품 검색 (예: 제로, 라떼)" autocomplete="off" aria-label="제품 검색">
+  </div>
+  <div id="pick" class="pick" role="group" aria-label="브랜드 고르기"></div>
+  <div id="area" hidden>
+  <div class="cur" id="cur"></div>
+  <div class="row">
+   <span class="lbl">정렬</span>
+   <div class="seg" id="sort" role="group" aria-label="정렬 기준"></div>
+  </div>
+  <div class="row scroll" id="filters" role="group" aria-label="필터"></div>
+  <p class="notice" id="notice"></p>
+  <div class="sum" id="sum"></div>
+  <ul id="list"></ul>
+  <button class="btn morebtn" id="more" hidden></button>
+  </div>
+  <p class="foot" id="foot"></p>
+ </section>
+
+ <section id="v-guide" class="gd" hidden>
+  <h2>감미료 신호등</h2>
+  <p class="lead">원재료명에서 아래 이름을 찾아보세요. 목록의 제품 카드에도 같은 색으로 표시돼요.</p>
+  <div class="tiers" id="tiers"></div>
+
+  <h2>"제로"라고 다 같은 게 아니에요</h2>
+  <p class="lead">식품 표시 기준(식약처)에 따른 뜻이에요.</p>
+  <div class="cards">
+   <div><b>제로슈가 · 무당</b><p>100g(또는 100ml)당 당류 0.5g 미만. 탄수화물이 0이라는 뜻은 아니에요.</p></div>
+   <div><b>저당</b><p>100g당 당류 5g 미만, 음료는 100ml당 2.5g 미만.</p></div>
+   <div><b>무가당 · 무설탕</b><p>당을 '넣지 않았다'는 뜻. 우유의 유당, 과일의 당처럼 원래 있는 당은 들어 있을 수 있어요.</p></div>
+   <div><b>당알코올은 당류가 아니에요</b><p>말티톨·자일리톨 등은 당류 칸에 잡히지 않고 탄수화물 칸에 들어가요. "당류 0g인데 탄수화물이 높으면" 원재료를 확인하세요.</p></div>
+  </div>
+
+  <h2>하루 기준</h2>
+  <div class="cards">
+   <div><span class="big">25g</span><p>첨가당은 하루 섭취 열량의 10% 미만, 가능하면 5%(약 25g) 아래로 (WHO 권고). 당뇨 관리 목표는 주치의와 정하세요.</p></div>
+   <div><span class="big">400mg</span><p>성인 하루 카페인 권장 최대량 (식약처). 임신 중에는 300mg.</p></div>
+  </div>
+
+  <h2>카페에서 주문할 때</h2>
+  <ol>
+   <li>시럽을 빼거나 줄여 달라고 하세요. 시럽 1펌프에 당류가 대략 5g 들어 있어요.</li>
+   <li>사이즈를 한 단계 줄이면 당류도 비슷한 비율로 줄어요.</li>
+   <li>에이드·아이스티·스무디·프라페는 당류가 30~50g을 넘기 쉬워요.</li>
+   <li>라떼의 당류 10~15g은 대부분 우유 속 유당이에요. 시럽이 없는 라떼는 노란색 정도예요.</li>
+   <li>휘핑크림, 드리즐, 펄 추가는 당류와 칼로리를 함께 올려요.</li>
+   <li>스테비아·알룰로스로 만든 '제로 시럽'이나 '저당' 옵션이 있는지 물어보세요. 매장마다 달라요.</li>
+  </ol>
+
+  <h2>이 앱의 숫자에 대해</h2>
+  <p><b>공식 정보</b> 표시 제품은 스타벅스·메가커피·이디야·빽다방·커피빈 공식 홈페이지에 나온 영양정보를 2026년 12월 20일에 그대로 옮긴 값이에요. 편의점 자체 상품, '가공식품' 제품, 그리고 편의점 목록의 콜라·이온음료 같은 일부 음료는 식품의약품안전처 식품영양성분 데이터베이스(공공데이터포털, 2026년 11월 24일 기준)의 값이에요. 가공식품은 양이 많아서 '가공식품'이나 '전체 제품'을 열거나 검색할 때 불러와요. 이 자료는 100g(100ml) 기준이라, 600g(ml) 이하 제품은 제품 1개 기준으로 바꿔 계산했어요. 카페인은 이 자료에 없어요. 회사가 탄수화물을 공개하지 않은 메뉴는 탄수화물이 '–'로 보여요. 공식 자료끼리 숫자가 맞지 않는 메뉴에는 <b>숫자 오류 의심</b> 표시를 붙였어요.</p>
+  <p>운영자가 직접 공식 영양정보나 제품 라벨로 확인해 고친 제품에도 출처와 확인 날짜가 붙어요. <b>추정치</b> 표시 제품은 일반적인 공개 정보를 바탕으로 한 값이라 실제와 다를 수 있어요. 매장, 시기, 사이즈, 리뉴얼에 따라서도 달라지니 사기 전에 제품 라벨을 확인하세요.</p>
+  <p class="src">감미료 설명은 일반 정보예요. 혈당 반응은 사람마다 다르니, 새 제품은 혈당을 재며 확인해 보세요.</p>
+ </section>
+ <footer class="legal">
+  <p><b>건강 안내</b> · 이 앱은 참고용 정보예요. 의료 조언을 대신하지 않아요. 혈당 관리와 식단은 담당 의료진과 상의하세요.</p>
+  <p><b>상표 안내</b> · 앱에 나오는 브랜드명과 제품명은 각 회사의 상표예요. 이 앱은 해당 회사들과 제휴하거나 승인받지 않았어요. 브랜드 아이콘은 이 앱에서 직접 그린 그림이에요.</p>
+  <p><b>자료 안내</b> · '공식 정보' 제품은 각 회사 공식 홈페이지 또는 식품의약품안전처 식품영양성분 데이터베이스의 값이고, 제품마다 출처와 기준 날짜를 적어 두었어요. '추정치' 제품은 공식 자료와 맞춰 보기 전 값이에요.</p>
+ </footer>
+</main>
+
+<div class="ov" id="ov" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" id="sheet"></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const B={sb:'스타벅스',mg:'메가커피',cp:'컴포즈커피',ed:'이디야',ts:'투썸플레이스',pd:'빽다방',hl:'할리스',cb:'커피빈',cu:'CU',gs:'GS25',se:'세븐일레븐',e24:'이마트24',cv:'편의점 공통',db:'가공식품 (식약처 DB)'};
+const CAFE=['sb','mg','cp','ed','ts','pd','hl','cb'],STORE=['cu','gs','se','e24'];
+// [브랜드, d=음료 f=먹거리, 이름, 기준량, 당류g, 탄수화물g, kcal, 카페인mg, 단백질g, 지방g, 나트륨mg, 감미료, 메모]
+const RAW=[
+['cp','d','아메리카노 (ICE)','기본 사이즈',0,2,10,180,1,0,10,'',''],
+['cp','d','카페라떼 (ICE)','기본 사이즈',14,16,200,180,10,9,140,'',''],
+['cp','d','돌체라떼 (ICE)','기본 사이즈',38,42,330,180,9,11,160,'','연유가 들어가요.'],
+['cp','d','아이스티 (복숭아)','기본 사이즈',38,40,160,20,0,0,20,'',''],
+['ts','d','아메리카노','Regular',0,2,10,150,1,0,10,'',''],
+['ts','d','카페 라떼','Regular',12,14,190,150,9,9,120,'',''],
+['ts','f','스트로베리 초콜릿 생크림','1조각',32,45,420,null,6,24,160,'',''],
+['ts','f','떠먹는 아이스박스','1개',26,30,350,null,5,22,140,'',''],
+['cu','d','GET 아이스 아메리카노','L',0,1,10,150,0,0,5,'',''],
+['cu','d','GET 아이스 카페라떼','L',12,13,180,150,9,9,120,'',''],
+['gs','d','카페25 아이스 아메리카노','L',0,1,10,150,0,0,5,'',''],
+['gs','d','카페25 아이스 카페라떼','L',12,13,180,150,9,9,120,'',''],
+['se','d','세븐카페 아이스 아메리카노','L',0,1,10,150,0,0,5,'',''],
+['se','d','세븐카페 아이스 카페라떼','L',12,13,180,150,9,9,120,'',''],
+['cv','d','코카콜라 제로','355ml 캔',0,0,0,34,0,0,15,'아스파탐,아세설팜칼륨',''],
+['cv', 'd', '펩시 제로슈거 라임', '210ml', 0, 0, 0, 35, 0, 0, 75.6, '수크랄로스,아세설팜칼륨', '리뉴얼로 감미료가 바뀐 적이 있어요. 라벨을 확인하세요. 카페인·감미료는 제품 표시를 보고 적은 값이에요.', '펩시제로슈거라임향|롯데칠성음료(주)'],
+['cv', 'd', '칠성사이다 제로', '500ml', 0, 9, 0, 0, 0, 0, 20, '알룰로스,수크랄로스,아세설팜칼륨', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '칠성사이다제로|롯데칠성음료(주)'],
+['cv','d','코카콜라 (오리지널)','355ml 캔',38,38,155,34,0,0,15,'','같은 양의 제로 제품과 비교해 보세요.'],
+['cv', 'd', '몬스터 에너지 울트라', '355ml', 0, 4, 14.2, 100, 1, 0.4, 273.3, '에리스리톨,수크랄로스,아세설팜칼륨', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '몬스터에너지  울트라|해태에이치티비주식회사'],
+['cv', 'd', '핫식스 (오리지널)', '250ml', 29.6, 30.6, 132.5, 60, 1.1, 0, 70, '', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '핫식스|롯데칠성음료(주)'],
+['cv', 'd', '포카리스웨트', '500ml (100ml당 값으로 계산)', 30, 30, 125, 0, 0, 0, 250, '', '', '포카리스웨트|동아오츠카주식회사'],
+['cv','d','탄산수 (무가당)','500ml',0,0,0,0,0,0,10,'','레몬·자몽 향 제품도 대부분 당류 0g이에요.'],
+['cv','d','무가당 녹차 (페트)','500ml',0,0,0,30,0,0,10,'',''],
+['cv', 'd', '바나나맛우유', '200ml', 20, 25, 160, 0, 4, 5, 60, '', '', '바나나맛우유|(주)빙그레김해공장'],
+['cv','d','흰우유','200ml',9,9,130,0,6,7,100,'','당류는 유당이에요.'],
+['cv','d','무가당 두유 (매일두유 99.9 등)','190ml',1,3,70,0,6,4,60,'',''],
+['cv','d','일반 두유 (가당)','190ml',10,12,120,0,6,5,110,'',''],
+['cv','d','컵커피 라떼 (일반 가당)','250~300ml',25,28,180,100,6,6,120,'','저당·로어슈거 제품을 고르면 당류가 절반 이하로 줄어요.'],
+['cv','d','프로틴 음료 (저당 제품)','250ml',2,6,120,0,20,3,150,'수크랄로스,아세설팜칼륨','제품마다 감미료가 달라요.'],
+['cv','f','무가당 그릭요거트','100g',4,5,95,null,9,4,45,'','당류는 유당이에요.'],
+['cv','f','삶은 계란','2개',0,1,140,null,12,10,250,'',''],
+['cv','f','훈제 닭가슴살','100g',1,2,115,null,23,2,500,'',''],
+['cv','f','스트링 치즈','1개',0,1,60,null,5,4,140,'',''],
+['cv','f','하루견과','1봉 20g',2,6,120,null,4,10,0,'',''],
+['cv','f','바나나','1개',14,27,105,null,1,0,1,'',''],
+['cv','f','삼각김밥 (참치마요)','1개',3,38,230,null,6,8,550,'','당류는 낮지만 밥이라 탄수화물이 많아요.'],
+['cv','f','제로 쿠키·초콜릿 (말티톨 사용 제품)','1봉 약 30g',0,20,140,null,2,8,60,'말티톨,에리스리톨,수크랄로스','당류 0g이어도 말티톨이 혈당을 올릴 수 있어요.'],
+['cv','f','무설탕 자일리톨 껌','2알',0,2,5,null,0,0,0,'자일리톨,말티톨,아스파탐',''],
+['cp','d','디카페인 아메리카노 (ICE)','기본 사이즈',0,2,10,10,1,0,10,'',''],
+['cp','d','바닐라라떼 (ICE)','기본 사이즈',30,34,290,180,9,9,150,'',''],
+['cp','d','자몽에이드','기본 사이즈',45,48,190,0,0,0,20,'',''],
+['ts','d','디카페인 아메리카노','Regular',0,2,10,10,1,0,10,'',''],
+['ts','d','바닐라 라떼','Regular',26,30,260,150,9,9,130,'',''],
+['ts','f','뉴욕 치즈 케이크','1조각',22,30,400,null,7,27,250,'',''],
+['hl','d','아메리카노','Regular',0,2,10,150,1,0,10,'',''],
+['hl','d','카페라떼','Regular',13,15,190,150,9,9,120,'',''],
+['hl','d','바닐라 딜라이트','Regular',34,40,300,150,8,8,140,'',''],
+['e24','d','이마트24 아이스 아메리카노','L',0,1,10,150,0,0,5,'',''],
+['e24','d','이마트24 아이스 카페라떼','L',12,13,180,150,9,9,120,'',''],
+['cv', 'd', '스프라이트 제로', '500ml', 0, 0, 0, 0, 0, 0, 15, '아스파탐,아세설팜칼륨', '감미료 구성이 바뀔 수 있어요. 라벨을 확인하세요. 카페인·감미료는 제품 표시를 보고 적은 값이에요.', '스프라이트 제로|코카콜라음료주식회사'],
+['cv','d','레드불 슈가프리','250ml 캔',0,1,5,80,0,0,100,'아스파탐,아세설팜칼륨',''],
+['cv', 'd', '레드불 (오리지널)', '250ml (100ml당 값으로 계산)', 26.8, 26.8, 112.5, 80, 0, 0, 105, '', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '레드불 에너지 드링크|RAUCH TRADING AG'],
+['cv','d','비타500','100ml 병',19,19,75,0,0,0,10,'','작은 병이지만 당류가 꽤 많아요.'],
+['cv','d','아몬드 음료 언스위트 (아몬드브리즈 등)','190ml',0,1,35,0,1,3,110,'',''],
+['cv','d','초코우유 (일반)','200ml',20,22,160,5,5,5,110,'',''],
+['cv','d','커피우유 (일반)','250ml',25,26,170,100,5,5,110,'',''],
+['cv','d','캔 블랙커피 (무가당)','275ml 캔',0,0,10,120,0,0,40,'',''],
+['cv','d','가당 캔커피 (작은 캔)','175ml 캔',13,14,85,70,1,1,40,'',''],
+['cv', 'd', '야쿠르트', '65g', 9, 10, 44.9, 0, 1, 0, 15, '', '', '야쿠르트|(주)한국야쿠르트/(주)에치와이'],
+['cv','f','가당 떠먹는 요거트','85g',11,13,90,null,3,2,40,'',''],
+['cv','f','곤약젤리','150ml 파우치',0,4,10,null,0,0,30,'에리스리톨,수크랄로스',''],
+['cv','f','단백질바 (저당 제품)','1개 40g',2,15,170,null,12,7,100,'말티톨,수크랄로스','제품마다 감미료가 달라요. 말티톨이 들어 있으면 주의하세요.'],
+['cv','f','두부바','1개',0,2,110,null,12,6,250,'',''],
+['cv','f','닭가슴살 샐러드 (드레싱 제외)','1개',4,8,150,null,15,6,300,'',''],
+['cv','f','오리엔탈 드레싱','1봉 30g',6,7,60,null,0,3,350,'','샐러드에 다 뿌리면 당류가 더해져요.'],
+['cv','f','군고구마','1개 150g',12,45,190,null,2,0,20,'','당류와 탄수화물이 모두 높은 편이에요.'],
+['cv','f','햄치즈 샌드위치','1개',6,35,330,null,14,15,800,'',''],
+['cv','f','컵라면 (작은 컵)','1개',3,40,290,null,6,12,1000,'',''],
+['cv','f','편의점 도시락 (일반)','1개',12,105,750,null,25,25,1600,'',''],
+['cv','f','감자칩','1봉 60g',1,32,330,null,4,21,300,'',''],
+['cv','f','아몬드 (볶음)','1봉 25g',1,5,150,null,5,13,0,'',''],
+['cv','f','육포','1봉 30g',6,8,90,null,14,1,600,'','양념에 당이 들어 있어요.'],
+['cv','f','밀크 초콜릿 (일반)','1개 35g',18,20,190,null,2,11,30,'',''],
+['cv','f','일반 아이스크림 (바)','1개 약 70ml',15,20,130,null,2,6,40,'',''],
+['cv','f','무설탕 사탕','3알',0,10,25,null,0,0,0,'말티톨','당류 0g이지만 말티톨은 혈당을 올려요.'],
+['cv', 'd', '환타 제로 오렌지', '190ml', 0, 0, 0, 0, 0, 0, 5.7, '수크랄로스,아세설팜칼륨', '감미료 구성이 바뀔 수 있어요. 라벨을 확인하세요. 카페인·감미료는 제품 표시를 보고 적은 값이에요.', '환타 제로 오렌지|코카콜라음료주식회사'],
+['cv', 'd', '밀키스 제로', '300ml', 1, 9, 9, 0, 1, 0, 18, '수크랄로스,아세설팜칼륨', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '밀키스제로|롯데칠성음료(주)'],
+['cv','d','웰치스 제로 그레이프','355ml 캔',0,0,0,0,0,0,30,'수크랄로스,아세설팜칼륨',''],
+['cv','d','탐스 제로 오렌지','355ml 캔',0,0,0,0,0,0,30,'수크랄로스,아세설팜칼륨',''],
+['cv', 'd', '나랑드사이다', '245ml', 0, 0, 0, 0, 0, 0, 44.1, '수크랄로스,아세설팜칼륨', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '나랑드사이다|건강한사람들 주식회사 2사업장'],
+['cv', 'd', '닥터페퍼 제로', '355ml (100ml당 값으로 계산)', 0, 0, 0, 40, 0, 0, 28.4, '아스파탐,아세설팜칼륨', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '닥터 페퍼 제로|오케이에프음료 주식회사'],
+['cv', 'd', '핫식스 더킹 제로', '355ml', 0, 8.5, 10.6, 100, 0, 0, 120.7, '에리스리톨,수크랄로스,아세설팜칼륨', '카페인 양은 라벨을 확인하세요. 카페인·감미료는 제품 표시를 보고 적은 값이에요.', '핫식스 더킹 제로|롯데칠성음료(주)'],
+['cv', 'd', '파워에이드 제로', '600ml', 0, 1, 6, 0, 0, 0, 360, '수크랄로스,아세설팜칼륨', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '파워에이드 제로|동원시스템즈 횡성공장'],
+['cv', 'd', '게토레이 제로', '600ml', 0, 2.2, 12, 0, 0, 0, 294, '수크랄로스,아세설팜칼륨', '카페인·감미료는 제품 표시를 보고 적은 값이에요.', '게토레이 제로|롯데칠성음료(주)'],
+['cv','d','제로 아이스티 (복숭아, 페트)','500ml',0,1,5,20,0,0,30,'에리스리톨,수크랄로스','브랜드마다 감미료가 달라요.'],
+['cv','d','옥수수수염차 · 보리차 (무가당)','500ml',0,0,0,0,0,0,10,'','카페인도 당도 없어 가장 무난해요.'],
+['cv','d','저당 컵커피 라떼 (로어슈거·제로슈거)','250~300ml',7,9,110,120,6,5,120,'수크랄로스,아세설팜칼륨','당류는 대부분 우유 속 유당이에요.'],
+['cv','d','저당 마시는 요거트','150ml 안팎',5,7,80,0,4,2,60,'수크랄로스','당류는 대부분 유당이에요.'],
+['cv','d','콤부차 분말 스틱 (물에 타는 제품)','1포 5g',0,4,10,0,0,0,5,'에리스리톨,수크랄로스',''],
+['cv','d','스테비아 커피믹스','1봉',1,6,45,60,0,2,15,'스테비아,에리스리톨','크리머 때문에 탄수화물과 지방이 조금 있어요.'],
+['cv','f','제로 아이스크림 (컵)','1개 약 100ml',1,15,70,null,2,2,40,'에리스리톨,알룰로스,수크랄로스','말티톨이나 말토덱스트린을 쓴 제품도 있으니 원재료를 보세요.'],
+['cv','f','알룰로스·에리스리톨 저당 과자','1봉 약 30g',2,18,130,null,2,6,80,'알룰로스,에리스리톨,수크랄로스','같은 제로 과자라도 말티톨 제품보다 혈당에 나아요.'],
+['cv','f','제로 젤리 (말티톨 사용 제품)','1봉 약 50g',0,30,90,null,1,0,10,'말티톨,수크랄로스','당류 0g이지만 탄수화물 대부분이 말티톨이에요.'],
+['cv','f','무설탕 민트 캔디','3알',0,2,5,null,0,0,0,'소르비톨,아스파탐',''],
+['cv','f','스테비아 방울토마토','1컵 약 100g',4,6,30,null,1,0,10,'스테비아','단맛은 스테비아라 혈당 부담이 적어요.']
+];
+const SW=[
+{n:'알룰로스',g:'ok',d:'혈당을 거의 올리지 않아요. 단맛은 설탕의 약 70%, 칼로리는 거의 없어요.'},
+{n:'스테비아',g:'ok',d:'식물 유래로 혈당 영향이 거의 없어요. 스테비아 제품에 에리스리톨이나 말토덱스트린이 섞인 경우가 많으니 원재료를 같이 보세요.'},
+{n:'나한과',a:['몽크프루트'],g:'ok',d:'과일 유래로 혈당 영향이 거의 없어요.'},
+{n:'난소화성말토덱스트린',a:['난소화성 말토덱스트린','폴리덱스트로스'],g:'ok',d:'이름은 비슷해도 식이섬유예요. 혈당 영향이 적어요. 많이 먹으면 더부룩할 수 있어요.'},
+{n:'에리스리톨',g:'mid',d:'혈당 영향은 거의 없어요. 다만 혈중 농도와 심혈관 질환 위험의 연관성을 보고한 연구(2023)가 있어 많이 먹는 건 피하는 게 좋아요.'},
+{n:'말티톨',g:'warn',d:'당알코올 중 혈당을 가장 많이 올려요(설탕의 절반 정도). "무설탕" 초콜릿·과자·사탕에 흔해요.'},
+{n:'자일리톨',g:'warn',d:'혈당을 조금 올려요. 많이 먹으면 설사를 할 수 있고, 심혈관 위험 관련 연구(2024)도 있어요.'},
+{n:'소르비톨',g:'warn',d:'혈당을 조금 올리고, 많이 먹으면 설사를 할 수 있어요.'},
+{n:'수크랄로스',g:'debate',d:'혈당을 직접 올리지는 않아요. 장내 미생물이나 인슐린 반응에 영향을 줄 수 있다는 연구가 있어요.'},
+{n:'아스파탐',g:'debate',d:'혈당을 직접 올리지는 않아요. 2023년 국제암연구소가 "발암 가능 물질(2B)"로 분류했지만, 하루 섭취 허용량(체중 1kg당 40mg)은 그대로예요.'},
+{n:'아세설팜칼륨',a:['아세설팜K'],g:'debate',d:'혈당을 직접 올리지는 않아요. 장기 영향은 연구가 더 필요해요.'},
+{n:'사카린',g:'debate',d:'혈당을 직접 올리지는 않아요. 쓴맛이 남는 오래된 감미료예요.'},
+{n:'말토덱스트린',g:'bad',d:'감미료처럼 쓰이지만 사실상 녹말이에요. 당류 칸에 잡히지 않는데 혈당을 설탕만큼, 또는 더 빨리 올려요. 가루형 감미료나 "제로" 분말에 들어 있는지 확인하세요.'},
+{n:'액상과당',a:['물엿','고과당옥수수시럽'],g:'bad',d:'설탕과 같은 당이에요. 음료와 소스에 숨어 있어요.'}
+];
+const GR={ok:'괜찮음',mid:'대체로 괜찮음',warn:'주의',debate:'논란 있음',bad:'피하기'};
+const TIERS=[['ok','괜찮음','혈당을 거의 올리지 않아요'],['mid','대체로 괜찮음','혈당은 괜찮지만 많이는 말기'],['warn','주의','혈당을 어느 정도 올려요'],['debate','논란 있음','혈당은 괜찮지만 다른 연구가 있어요'],['bad','피하기','당과 똑같이 혈당을 올려요']];
+const swInfo=n=>{const k=n.replace(/\s/g,'');return SW.find(s=>s.n.replace(/\s/g,'')===k||(s.a||[]).some(a=>a.replace(/\s/g,'')===k))||{n,g:'debate',d:'가이드에 없는 감미료예요. 혈당 영향을 따로 확인해 보세요.'}};
+const SORTS=[['sg','당류'],['cb','탄수화물'],['kc','칼로리'],['cf','카페인']];
+const FILTERS=[['zero','당류 0g'],['lowS','당류 5g 이하'],['lowC','탄수화물 15g 이하'],['noCaf','카페인 없음'],['goodSw','주의 감미료 없음'],['drink','음료만'],['food','먹거리만']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))>>>0;return 'p'+h.toString(36)};
+/* 14번째 값이 있으면 식약처 DB의 같은 제품 값으로 바꾼 행: '공식 제품명|제조사' */
+let BASE=RAW.map(r=>{const it={id:hash(r[0]+'|'+r[2]),b:r[0],k:r[1],n:r[2],s:r[3],sg:r[4],cb:r[5],kc:r[6],cf:r[7],pr:r[8],ft:r[9],na:r[10],sw:r[11]?r[11].split(','):[],nt:r[12]};
+ if(r[13]){const [on,mk]=r[13].split('|');it.chk=true;it.vd='2026-11-24';it.src=`식품의약품안전처 식품영양성분 DB (공공데이터포털) · '${on}' (${mk})`}
+ return it});
+let loadState='loading',loadedKB=0;
+let dbState='idle',dbKB=0;const DBN=99617,DBZ=13107,DBMB=13.8; /* 가공식품 개수(빌드할 때 채움) */
+const SEEN=new Set();
+const COL=new Intl.Collator('ko');
+const skey=it=>(it.n+B[it.b]+(it.mk||'')+(it.sw||[]).join('')).replace(/\s/g,'').toLowerCase();
+const $=i=>document.getElementById(i);
+
+/* ---------- 저장소 ---------- */
+const LS='dangcheck.v1';
+let local={};try{local=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){local={}}
+let remote={},db=null,dbMode='wait';
+let admin=!window.claude; // 파일로 직접 연 개인 사본은 관리 모드
+const U=()=>({...local,...remote});
+const persistLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}};
+let favs=new Set();try{favs=new Set(JSON.parse(localStorage.getItem(LS+'.fav')||'[]'))}catch(e){favs=new Set()}
+const persistFav=()=>{try{localStorage.setItem(LS+'.fav',JSON.stringify([...favs]))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- 화면 상태 ---------- */
+let st={brand:'all',sort:'sg',q:'',f:{}};
+const PAGE=60;let shown=PAGE;
+try{const p=JSON.parse(localStorage.getItem(LS+'.ui')||'null');if(p)st={...st,...p}}catch(e){}
+st.pick=true;
+const saveUi=()=>{try{localStorage.setItem(LS+'.ui',JSON.stringify({...st,pick:undefined}))}catch(e){}};
+
+function meta(d){return {chk:!!d.chk,src:d.src||'',vd:d.vd||''}}
+let IV=0,IC=null,ICV=-1;const bump=()=>{IV++};
+function items(){
+ if(ICV===IV)return IC;
+ const u=U(),out=[];
+ for(const it of BASE){const d=u[it.id];if(!d&&!favs.has(it.id)){out.push(it);continue}if(d&&d.del)continue;out.push({...it,...((d&&d.o)||{}),...(d&&('chk' in d)?meta(d):{}),ed:!!(d&&d.o&&Object.keys(d.o).length),fav:favs.has(it.id)})}
+ for(const [id,d] of Object.entries(u))if(d&&d.add&&!d.del)out.push({...d.add,id,...meta(d),custom:true,fav:favs.has(id)});
+ IC=out;ICV=IV;return out;
+}
+const lv=s=>s==null?'g':s<=5?'g':s<15?'y':'r';
+const carbWarn=it=>it.sg!=null&&it.sg<=5&&it.cb!=null&&it.cb>=15;
+const badSw=it=>(it.sw||[]).some(n=>['warn','bad'].includes(swInfo(n).g));
+const num=v=>v==null||v===''?'–':(+v).toLocaleString('ko-KR');
+const inBrand=(it,k)=>k==='all'?true:k==='db'?it.b==='db':k==='fav'?!!it.fav:STORE.includes(k)?(it.b===k||it.b==='cv'):it.b===k;
+
+function filtered(){
+ const q=st.q.trim().replace(/\s/g,'').toLowerCase(),f=st.f;
+ let a=items().filter(it=>{
+  if(!inBrand(it,st.brand))return false;
+  if(q&&!((it.sk&&!it.ed)?it.sk:skey(it)).includes(q))return false;
+  if(f.zero&&!(it.sg<=0.5))return false;
+  if(f.lowS&&!(it.sg<=5))return false;
+  if(f.lowC&&!(it.cb<=15))return false;
+  if(f.noCaf&&it.cf)return false;
+  if(f.goodSw&&badSw(it))return false;
+  if(f.drink&&it.k!=='d')return false;
+  if(f.food&&it.k!=='f')return false;
+  if(f.chkOnly&&!it.chk)return false;
+  if(admin&&f.unchk&&it.chk)return false;
+  return true});
+ const k=st.sort;
+ a.sort((x,y)=>{const p=x[k]??Infinity,q2=y[k]??Infinity;return p-q2||(x.sg??0)-(y.sg??0)||COL.compare(x.n,y.n)});
+ return a;
+}
+
+const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" stroke-linejoin="round"/></svg>';
+
+/* ---------- 브랜드 아이콘: 로고 대신 직접 그린 그림 ---------- */
+const MONO={cu:'CU',gs:'GS',se:'7',e24:'24',db:'DB'};
+const cupIco=l=>`<svg class="ico c-cafe" viewBox="0 0 48 48" aria-hidden="true"><path class="stm" d="M18 6.5c-1.6 2 1.6 3.2 0 5.2M24.5 5.5c-1.6 2 1.6 3.2 0 5.2M31 6.5c-1.6 2 1.6 3.2 0 5.2"/><path class="hdl" d="M35.5 20.5h2.2a4.6 4.6 0 0 1 0 9.2h-3"/><path class="body" d="M9.5 16h27l-2.8 20.6a4.5 4.5 0 0 1-4.5 3.9H16.8a4.5 4.5 0 0 1-4.5-3.9z"/><path class="sauc" d="M7 42.5h32"/><text x="23" y="32.5" text-anchor="middle">${esc(l)}</text></svg>`;
+const shopIco=l=>`<svg class="ico c-store" viewBox="0 0 48 48" aria-hidden="true"><path class="body" d="M10 20h28v19a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z"/><path class="awn" d="M8 9h32l2.5 10H5.5z"/><path class="str" d="M16 9l-2 10M24 9v10M32 9l2 10"/><text x="24" y="35.5" text-anchor="middle">${esc(l)}</text></svg>`;
+function monoHtml(k){
+ if(k==='all')return '<span class="mono c-all">전체</span>';
+ if(k==='fav')return `<span class="mono c-fav">${star}</span>`;
+ const l=MONO[k]||B[k][0];
+ return STORE.includes(k)||k==='db'?shopIco(l):cupIco(l);
+}
+function bName(k){return k==='all'?'전체 제품':k==='fav'?'즐겨찾기':B[k]}
+let CC=null,CCV=-1;
+function counts(all){
+ if(CCV===IV)return CC;
+ const c={},add=(k,it)=>{const o=c[k]||(c[k]={n:0,z:0,u:0});o.n++;if(it.sg<=0.5)o.z++;if(!it.chk)o.u++};
+ for(const it of all){add('all',it);if(it.fav)add('fav',it);if(it.b==='cv')STORE.forEach(k=>add(k,it));else add(it.b,it)}
+ CC=c;CCV=IV;return c;
+}
+function bCount(k,all){const o={...(counts(all)[k]||{n:0,z:0,u:0})};if(dbState!=='done'&&(k==='db'||k==='all')){o.n+=DBN;o.z+=DBZ}return o}
+function renderPick(){
+ const all=items();
+ const tile=k=>{const c=bCount(k,all);return `<button class="tile" data-b="${k}" aria-pressed="${st.brand===k}">${monoHtml(k)}<span><span class="tn">${esc(bName(k))}</span><span class="tc">${k==='fav'&&!c.n?'별표 누른 제품':`${c.n}개<br>당류 0g ${c.z}개`}</span></span></button>`};
+ $('pick').innerHTML=`<div class="tiles two">${tile('all')}${tile('fav')}</div>
+  <h2>카페</h2><div class="tiles">${CAFE.map(tile).join('')}</div>
+  <h2>편의점 <span class="tc" style="display:inline">· 어느 편의점에나 있는 제품 포함</span></h2><div class="tiles">${STORE.map(tile).join('')}</div>
+  <h2>가공식품 <span class="tc" style="display:inline">· 편의점·마트에서 파는 음료, 유제품, 과자, 아이스크림, 간편식</span></h2><div class="tiles two">${tile('db')}</div>`;
+ const c=bCount(st.brand,all);
+ $('cur').innerHTML=`${monoHtml(st.brand)}<span><span class="tn">${esc(bName(st.brand))}</span><span class="tc">${c.n}개 · 당류 0g ${c.z}개</span></span><button class="btn" data-pick>브랜드 바꾸기</button>`;
+ $('pick').hidden=!st.pick;$('area').hidden=!!st.pick;
+}
+function renderControls(){
+ $('sort').innerHTML=SORTS.map(([k,n])=>`<button data-s="${k}" aria-pressed="${st.sort===k}">${n}</button>`).join('');
+ const fl=admin?[...FILTERS,['unchk','확인 필요']]:FILTERS;
+ $('filters').innerHTML=fl.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${!!st.f[k]}">${n}</button>`).join('');
+ $('q').value=st.q;
+}
+
+function card(it){
+ const l=lv(it.sg),k=st.sort;
+ const nums=[['sg','당류',num(it.sg)+'g'],['cb','탄수',num(it.cb)+'g'],['kc','',num(it.kc)+'kcal']];
+ if(it.k==='d'&&it.cf!=null)nums.push(['cf','카페인',num(it.cf)+'mg']);
+ const chips=(it.sw||[]).map(n=>{const s=swInfo(n);return `<span class="sw g-${s.g}">${esc(n)} ${GR[s.g]}</span>`});
+ if(carbWarn(it))chips.push('<span class="flag">탄수화물 주의</span>');
+ chips.push(it.odd&&!it.ed?'<span class="flag">숫자 오류 의심</span>':it.chk?'<span class="flag vf">공식 정보</span>':'<span class="flag ok">추정치</span>');
+ return `<li class="it"><button class="main" data-open="${esc(it.id)}">
+  <span class="badge lv-${l}"><b>${num(it.sg)}</b><small>g 당류</small></span>
+  <span class="tx"><span class="nm">${esc(it.n)}</span><span class="sub">${esc(it.b==='db'&&it.mk?it.mk:B[it.b]||'')} · ${esc(it.s)}</span>
+  <span class="nums">${nums.map(([f,lb,v])=>`<span class="${f===k?'on':''}">${lb?lb+' ':''}${esc(v)}</span>`).join(' · ')}</span>
+  <span class="chips">${chips.join('')}</span></span></button>
+  <button class="fav" data-fav="${esc(it.id)}" aria-pressed="${!!it.fav}" aria-label="${esc(it.n)} 즐겨찾기">${star}</button></li>`;
+}
+
+function render(){
+ renderPick();
+ const all=items(),vc=all.filter(it=>it.chk).length;
+ const a=filtered(),c={g:0,y:0,r:0};a.forEach(it=>c[lv(it.sg)]++);
+ $('sum').innerHTML=`<span><b>${a.length}</b>개</span>`+['g','y','r'].map(k=>`<span><i class="dotk" style="background:var(--${k})"></i>${k==='g'?'0~5g':k==='y'?'5~15g':'15g 이상'} <b>${c[k]}</b></span>`).join('')+(admin?`<button class="add" id="addBtn">+ 제품 추가</button>`:'');
+ const dbWait=dbState==='loading'&&wantsDb();
+ $('notice').innerHTML=(loadState==='loading'?`공식 영양정보를 불러오는 중… ${loadedKB} KB<br>`:'')+(dbWait?`가공식품 목록을 불러오는 중… ${(dbKB/1024).toFixed(1)} / 약 ${DBMB} MB<br>`:'')+(dbState==='error'&&wantsDb()?'<b>가공식품 목록을 불러오지 못했어요.</b> 브랜드를 다시 눌러 보세요.<br>':'')+(admin?`<b>관리자 모드</b> · ${dbMode==='on'?'고친 값은 이 앱을 보는 모든 사람에게 보여요.':'고친 값은 이 기기에만 저장돼요.'} 확인 완료 <b>${vc}</b>/${all.length}개<br>`:'')+(()=>{const un=(counts(all)[st.brand]||{u:0}).u;return un?`이 목록의 '추정치'·'숫자 오류 의심' 제품 ${un}개는 공식 자료와 맞춰 보기 전 값이에요. 사기 전에 제품 라벨을 확인하세요.`:'이 목록은 회사가 공개한 공식 영양정보예요. 메뉴가 바뀌었을 수 있으니 매장 안내도 함께 보세요.'})();
+ if((loadState==='loading'||dbWait)&&!a.length){$('list').innerHTML=`<li class="empty">${dbWait?`가공식품 목록을 불러오는 중… ${(dbKB/1024).toFixed(1)} / 약 ${DBMB} MB`:`공식 영양정보를 불러오는 중… ${loadedKB} KB`}</li>`;$('more').hidden=true}else{
+ const sh=a.slice(0,shown);
+ $('more').hidden=a.length<=shown;$('more').textContent=`더 보기 (${a.length-shown}개 남음)`;
+ $('list').innerHTML=sh.length?sh.map(card).join(''):`<li class="empty">${st.brand==='fav'?'별표를 누른 제품이 여기에 모여요.':'조건에 맞는 제품이 없어요. 필터를 줄여 보세요.'}</li>`;}
+ if(loadState==='error')$('notice').innerHTML+='<br><b>공식 영양정보 파일을 불러오지 못했어요.</b> 새로고침해 보세요.';
+ const m=admin?{wait:'저장소를 확인하는 중…',on:'고친 값은 이 앱에 저장되고 모든 사람에게 보여요.',none:'저장소에 연결하지 못해 고친 값은 이 기기에만 저장돼요.',slow:'저장소 연결이 느려요. 지금 고친 값은 이 기기에 저장돼요.',err:'저장소를 열지 못했어요. 고친 값은 이 기기에 저장돼요.'}[dbMode]:'즐겨찾기는 이 기기에만 저장돼요.';
+ $('foot').textContent=m;
+ if(loadState==='done'&&dbState==='idle'&&wantsDb())loadDb();
+}
+
+/* ---------- 상세 / 수정 시트 ---------- */
+let openId=null,lastFocus=null;
+function findItem(id){return items().find(x=>x.id===id)}
+function openSheet(id,edit){
+ lastFocus=document.activeElement;openId=id;
+ const it=id?findItem(id):null;
+ if(!it&&!admin)return;
+ $('sheet').innerHTML=admin&&(edit||!it)?formHtml(it):viewHtml(it);
+ $('ov').hidden=false;
+ ($('sheet').querySelector('input')||$('sheet').querySelector('.x')).focus();
+}
+function closeSheet(){$('ov').hidden=true;$('sheet').innerHTML='';openId=null;lastFocus?.focus?.()}
+function viewHtml(it){
+ const l=lv(it.sg),pct=Math.min(100,Math.round((it.sg||0)/25*100));
+ const top=[['당류',num(it.sg)+'g'],['탄수화물',num(it.cb)+'g'],['칼로리',num(it.kc)],['카페인',it.k==='d'&&it.cf!=null?num(it.cf)+'mg':'–']];
+ const sub=[['단백질',num(it.pr)+'g'],it.ft==null&&it.sat!=null?['포화지방',num(it.sat)+'g']:['지방',num(it.ft)+'g'],['나트륨',num(it.na)+'mg']];
+ const sw=(it.sw||[]).map(n=>{const s=swInfo(n);return `<div><b>${esc(n)}</b><span class="sw g-${s.g}">${GR[s.g]}</span><br>${esc(s.d)}</div>`}).join('');
+ const notes=[];
+ if(carbWarn(it))notes.push('당류는 낮지만 탄수화물이 많아 혈당이 오를 수 있어요.');
+ if(badSw(it))notes.push('혈당을 올릴 수 있는 감미료가 들어 있어요.');
+ if(it.nt)notes.push(it.nt);
+ if(it.odd&&!it.ed)notes.unshift('공식 자료의 숫자가 서로 맞지 않아요: '+it.odd+'. 매장이나 제품 라벨로 확인하세요.');
+ if(it.cb==null)notes.push('이 제품은 공식 자료에 탄수화물 정보가 없어요.');
+ const srcLine=it.chk?`<div class="srcbox vf"><b>공식 정보</b>${it.src?` · 출처: ${esc(it.src)}`:''}${it.vd?` · ${esc(it.vd)} 기준`:''}</div>`:'<div class="srcbox"><b>추정치</b> · 공식 자료로 확인하기 전 값이에요. 사기 전에 제품 라벨을 확인하세요.</div>';
+ return `<div class="sh"><div class="sh-top"><span class="badge lv-${l}"><b>${num(it.sg)}</b><small>g 당류</small></span><div><h2 id="sh-title">${esc(it.n)}</h2><div class="sub">${esc(B[it.b]||'')} · ${esc(it.s)}${it.mk?` · 제조 ${esc(it.mk)}`:''}</div></div><button class="x" data-close aria-label="닫기">×</button></div>
+ ${srcLine}
+ <div class="grid">${top.map(([a,b])=>`<div><b>${esc(b)}</b><span>${a}${a==='칼로리'?' kcal':''}</span></div>`).join('')}</div>
+ <div class="grid s3">${sub.map(([a,b])=>`<div><b>${esc(b)}</b><span>${a}</span></div>`).join('')}</div>
+ <div class="bar"><div class="t"><span>첨가당 하루 권장 25g 대비</span><span>${pct}%${(it.sg||0)>25?' 넘음':''}</span></div><div class="tr"><div class="fl" style="width:${pct}%;background:var(--${l})"></div></div></div>
+ ${notes.map(n=>`<div class="note">${esc(n)}</div>`).join('')}
+ <h3>감미료</h3>${sw?`<div class="swl">${sw}</div>`:`<div class="sub">${it.chk?(CAFE.includes(it.b)?'공식 영양정보에는 감미료가 나와 있지 않아요. 제로·저당 메뉴는 매장에 물어보세요.':'영양성분 자료에는 감미료가 나와 있지 않아요. 포장의 원재료명에서 감미료 이름을 찾아 감미료 가이드와 비교해 보세요.'):'따로 표시된 감미료가 없어요.'}</div>`}
+ <div class="acts">${admin?`<button class="btn pri" data-edit="${esc(it.id)}">값 고치기</button>`:''}<button class="btn${admin?'':' pri'}" data-fav="${esc(it.id)}" aria-pressed="${!!it.fav}">${it.fav?'즐겨찾기 해제':'즐겨찾기'}</button></div></div>`;
+}
+function formHtml(it){
+ const v=it||{b:st.brand in B?st.brand:'cv',k:'d',n:'',s:'',sg:'',cb:'',kc:'',cf:'',pr:'',ft:'',na:'',sw:[],nt:'',chk:false,src:'',vd:''};
+ const opt=Object.entries(B).map(([k,n])=>`<option value="${k}"${v.b===k?' selected':''}>${esc(n)}</option>`).join('');
+ const nf=(id,lb,val,unit)=>`<label>${lb} (${unit})<input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${esc(val??'')}"></label>`;
+ return `<form class="sh" id="ef"><div class="sh-top"><h2 id="sh-title">${it?'값 고치기':'제품 추가'}</h2><button type="button" class="x" data-close aria-label="닫기">×</button></div>
+ <p class="est">저장하면 이 앱을 보는 모든 사람에게 보여요.</p>
+ <div class="fs">
+ <label class="w">제품 이름<input id="f-n" required value="${esc(v.n)}"></label>
+ <label>브랜드<select id="f-b">${opt}</select></label>
+ <label>종류<select id="f-k"><option value="d"${v.k==='d'?' selected':''}>음료</option><option value="f"${v.k==='f'?' selected':''}>먹거리</option></select></label>
+ <label class="w">기준량 (예: Tall 355ml, 1개)<input id="f-s" value="${esc(v.s)}"></label>
+ ${nf('f-sg','당류',v.sg,'g')}${nf('f-cb','탄수화물',v.cb,'g')}${nf('f-kc','칼로리',v.kc,'kcal')}${nf('f-cf','카페인',v.cf,'mg')}${nf('f-pr','단백질',v.pr,'g')}${nf('f-ft','지방',v.ft,'g')}${nf('f-na','나트륨',v.na,'mg')}
+ <label class="w">감미료 (쉼표로 구분, 예: 알룰로스, 수크랄로스)<input id="f-sw" value="${esc((v.sw||[]).join(', '))}"></label>
+ <label class="w">메모<input id="f-nt" value="${esc(v.nt)}"></label>
+ <label class="ck"><input id="f-chk" type="checkbox"${v.chk?' checked':''}>공식 자료로 확인함</label>
+ <label class="w">출처 (예: 스타벅스 공식 홈페이지 영양정보, 제품 라벨)<input id="f-src" value="${esc(v.src)}"></label>
+ <label>확인한 날짜<input id="f-vd" type="date" value="${esc(v.vd)}"></label>
+ </div>
+ <p class="err" id="f-err" role="alert"></p>
+ <div class="acts"><button class="btn pri" type="submit">저장</button>
+ ${it&&!it.custom&&it.ed?`<button class="btn" type="button" data-reset="${esc(it.id)}">원래 값으로</button>`:''}
+ ${it?`<button class="btn dan" type="button" data-del="${esc(it.id)}">목록에서 지우기</button>`:''}
+ </div></form>`;
+}
+const F=['n','b','k','s','sg','cb','kc','cf','pr','ft','na','sw','nt'];
+function readForm(){
+ const g=i=>$('f-'+i).value.trim(),n=i=>{const x=g(i);return x===''?null:+x};
+ return {n:g('n'),b:g('b'),k:g('k'),s:g('s'),sg:n('sg'),cb:n('cb'),kc:n('kc'),cf:g('k')==='d'?n('cf'):null,pr:n('pr'),ft:n('ft'),na:n('na'),sw:g('sw')?g('sw').split(/[,，、]/).map(x=>x.trim()).filter(Boolean):[],nt:g('nt')};
+}
+
+async function save(id,doc){
+ if(db){
+  try{const ref=db.doc('items/'+id);if(doc)await ref.set(doc);else await ref.delete();
+   if(doc)remote={...remote,[id]:doc};else{const r={...remote};delete r[id];remote=r}
+   if(id in local){delete local[id];persistLocal()}
+   bump();render();return true}
+  catch(e){toast('저장소에 저장하지 못해 이 기기에만 저장했어요.')}
+ }
+ if(doc)local[id]=doc;else delete local[id];
+ persistLocal();bump();render();return true;
+}
+const cur=id=>{const d=U()[id];return d?JSON.parse(JSON.stringify(d)):{}};
+
+async function submitForm(){
+ const v=readForm();if(!v.n){$('f-n').focus();return}
+ const chk=$('f-chk').checked,src=$('f-src').value.trim();let vd=$('f-vd').value;
+ if(chk&&!src){$('f-err').textContent='공식 자료로 확인했다면 출처를 적어 주세요.';$('f-src').focus();return}
+ if(chk&&!vd)vd=today();
+ const m={chk,src,vd};
+ if(openId){
+  const it=findItem(openId),d=cur(openId);
+  if(it&&it.custom){d.add={...v}}
+  else{const base=BASE.find(x=>x.id===openId),o={};
+   for(const k of F){const a=base[k],b=v[k];if(JSON.stringify(a??null)!==JSON.stringify(b??null))o[k]=b}
+   d.o=o}
+  delete d.fav;
+  await save(openId,{...d,...m});toast('저장했어요.');openSheet(openId);
+ }else{
+  const id='c'+Date.now().toString(36);
+  await save(id,{add:v,...m});toast('추가했어요.');openSheet(id);
+ }
+}
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.id==='more'){shown+=PAGE*2;render();return}
+ if(t.dataset.b||t.dataset.s||t.dataset.f||t.dataset.pick!==undefined)shown=PAGE;
+ if(t.dataset.b){if(dbState==='error')dbState='idle';st.brand=t.dataset.b;st.pick=false;saveUi();renderControls();render();scrollTo(0,0);$('cur').querySelector('.btn')?.focus({preventScroll:true});return}
+ if(t.dataset.pick!==undefined){st.pick=true;st.q='';$('q').value='';saveUi();render();scrollTo(0,0);$('pick').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});return}
+ if(t.dataset.s){st.sort=t.dataset.s;saveUi();renderControls();render();return}
+ if(t.dataset.f){const k=t.dataset.f;st.f={...st.f,[k]:!st.f[k]};if(k==='drink'&&st.f.drink)st.f.food=false;if(k==='food'&&st.f.food)st.f.drink=false;saveUi();renderControls();render();return}
+ if(t.dataset.fav){const id=t.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);persistFav();bump();render();if(openId===id)openSheet(id);return}
+ if(t.dataset.open){openSheet(t.dataset.open);return}
+ if(!admin)return;
+ if(t.dataset.edit){openSheet(t.dataset.edit,true);return}
+ if(t.id==='addBtn'){openId=null;openSheet(null,true);return}
+ if(t.dataset.close!==undefined){closeSheet();return}
+ if(t.dataset.reset){const id=t.dataset.reset,d=cur(id);d.o={};delete d.fav;await save(id,d);toast('원래 값으로 되돌렸어요.');openSheet(id);return}
+ if(t.dataset.del){const id=t.dataset.del,it=findItem(id),d=cur(id);
+  if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='한 번 더 누르면 지워져요';return}
+  if(it&&it.custom)await save(id,null);else{d.del=true;delete d.fav;await save(id,d)}
+  closeSheet();toast('목록에서 지웠어요.');return}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-close]');if(t&&!admin)closeSheet()});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeSheet()});
+document.addEventListener('submit',e=>{e.preventDefault();if(admin)submitForm()});
+$('q').addEventListener('input',()=>{st.q=$('q').value;shown=PAGE;if(st.pick&&st.q.trim()){st.pick=false;st.brand='all'}saveUi();render()});
+
+function route(){
+ const g=location.hash==='#guide';
+ $('v-list').hidden=g;$('v-guide').hidden=!g;
+ $('tab-list').setAttribute('aria-current',g?'false':'page');$('tab-guide').setAttribute('aria-current',g?'page':'false');
+}
+addEventListener('hashchange',route);
+$('tab-list').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);route()});
+
+$('tiers').innerHTML=TIERS.map(([g,t,s])=>{const l=SW.filter(x=>x.g===g);return `<div class="tier t-${g}"><h3>${t} <span class="k">${s}</span></h3><dl>${l.map(x=>`<div><dt>${esc(x.n)}${x.a?` <span class="sub">(${esc(x.a.join(', '))})</span>`:''}</dt><dd>${esc(x.d)}</dd></div>`).join('')}</dl></div>`}).join('');
+
+addEventListener('claude:export',e=>e.detail.setRows('#list',filtered().map(it=>({'제품':it.n,'브랜드':B[it.b]||'','기준량':it.s,'당류(g)':it.sg??'','탄수화물(g)':it.cb??'','칼로리(kcal)':it.kc??'','카페인(mg)':it.k==='d'?(it.cf??''):'','감미료':(it.sw||[]).join(', '),'확인 여부':it.chk?'확인됨':'추정치','출처':it.src||'','확인 날짜':it.vd||'','즐겨찾기':it.fav?'예':''}))));
+
+function start(d){
+ if(d&&d.st)st={...st,...d.st};
+ renderControls();render();route();
+}
+window.claude?.hot?.snapshot?.(()=>({st}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+const FSRC='식품의약품안전처 식품영양성분 DB (공공데이터포털 가공식품 영양성분 정보)';
+async function getText(url,tick){
+ const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+ const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return await r.text();
+ const dec=new TextDecoder(),parts=[];let pend=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(dec.decode(value,{stream:true}));pend+=value.length;if(pend>=300*1024){tick(Math.round(pend/1024));pend=0}}
+ parts.push(dec.decode());return parts.join('');
+}
+function pushFoods(txt){
+ for(const x of JSON.parse(txt)){if(!Array.isArray(x)||!B[x[0]]||typeof x[2]!=='string')continue;const id=hash(x[0]+'|'+x[2]);if(SEEN.has(id))continue;SEEN.add(id);
+  const it={id,b:x[0],k:x[1]==='d'?'d':'f',n:x[2],s:String(x[3]||''),sg:x[4],cb:x[5],kc:x[6],cf:null,pr:x[7],ft:x[8],sat:x[9],na:x[10],mk:String(x[11]||''),sw:[],nt:String(x[12]||''),vd:String(x[13]||''),odd:x[14]||'',chk:!x[14],src:FSRC};
+  it.sk=skey(it);BASE.push(it)}
+}
+/* 가공식품은 양이 많아서 필요할 때만 불러와요 */
+function wantsDb(){
+ if(st.q.trim()&&!st.pick)return true;
+ if(!st.pick&&(st.brand==='db'||st.brand==='all'))return true;
+ const u=U();for(const id of favs)if(!SEEN.has(id)&&!(u[id]&&u[id].add))return true;
+ return false;
+}
+async function loadDb(){
+ dbState='loading';dbKB=0;render();
+ try{pushFoods(await getText('db.json',kb=>{dbKB+=kb;render()}));dbState='done'}
+ catch(e){dbState='error'}
+ bump();render();if(openId&&!$('ov').hidden&&!$('ef'))openSheet(openId);
+}
+(async()=>{
+ try{
+  const r=await fetch('products.json');if(!r.ok)throw new Error(r.status);
+  const rd=r.body&&r.body.getReader?r.body.getReader():null;let txt='';
+  if(rd){const dec=new TextDecoder();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});const kb=Math.round(got/1024);if(kb-loadedKB>=40){loadedKB=kb;render()}}txt+=dec.decode()}
+  else txt=await r.text();
+  const arr=JSON.parse(txt),seen=SEEN;BASE.forEach(x=>seen.add(x.id));
+  for(const x of arr){if(!x||typeof x.n!=='string'||!B[x.b])continue;const id=hash(x.b+'|'+x.n);if(seen.has(id))continue;seen.add(id);
+   BASE.push({id,b:x.b,k:x.k==='f'?'f':'d',n:x.n,s:String(x.s||''),sg:x.sg,cb:x.cb,kc:x.kc,cf:x.cf,pr:x.pr,ft:x.ft,sat:x.sat,na:x.na,sw:[],nt:'',chk:!x.odd,odd:x.odd||'',src:String(x.src||''),vd:String(x.vd||'')});BASE[BASE.length-1].sk=skey(BASE[BASE.length-1])}
+  bump();render();
+  pushFoods(await getText('foods.json',kb=>{loadedKB+=kb;render()}));
+  loadState='done';
+ }catch(e){loadState='error'}
+ bump();render();if(openId&&!$('ov').hidden&&!$('ef'))openSheet(openId);
+})();
+(async()=>{
+ try{const u=await window.claude?.use?.('user');
+  if(u){const o=await u.isOwner(),c=await u.canEdit();admin=!!(o||c)}
+ }catch(e){}
+ renderControls();render();
+})();
+(async()=>{
+ try{
+  const d=await window.claude?.use?.('db');
+  if(!d){dbMode='none';render();return}
+  db=d;
+  const tm=setTimeout(()=>{if(dbMode==='wait'){dbMode='slow';render()}},10000);
+  db.collection('items').onSnapshot(s=>{
+   clearTimeout(tm);const r={};s.docs.forEach(x=>{r[x.id]=x.data()});remote=r;dbMode='on';bump();render();
+   if(openId&&!$('ov').hidden&&!$('ef'))openSheet(openId);
+  },err=>{clearTimeout(tm);dbMode='err';db=null;render()});
+ }catch(e){dbMode='none';db=null;render()}
+})();
+}
+</script>
+</body>
+</html>
