@@ -1,0 +1,63 @@
+name: 카페 메뉴 월간 업데이트
+
+on:
+  schedule:
+    # 매월 1일 00:17 UTC = 한국 시간 오전 9시 17분 (GitHub 사정으로 조금 늦게 시작할 수 있어요)
+    - cron: '17 0 1 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cafes
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 카페 5곳 공식 영양정보 다시 받기
+        id: run
+        run: |
+          python3 -I tools/update_cafes.py products.json products.new.json | tee run.log
+          tail -n 1 run.log > summary.json
+          python3 -I - <<'PY'
+          import json, os
+          s = json.load(open('summary.json', encoding='utf-8'))
+          names = {'sb': '스타벅스', 'mg': '메가커피', 'ed': '이디야', 'pd': '빽다방', 'cb': '커피빈'}
+          lines = ['| 브랜드 | 결과 | 메뉴 수 | 새 메뉴 | 빠진 메뉴 |', '|---|---|---|---|---|']
+          for k, v in s.items():
+              if v['status'] == 'updated':
+                  lines.append(f"| {names[k]} | 업데이트 | {v['old']} → {v['new']} | {v['added_count']} | {v['removed_count']} |")
+              else:
+                  lines.append(f"| {names[k]} | 기존 값 유지 (받은 메뉴 {v['fetched']}개) | {v['old']} | - | - |")
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('\n'.join(lines) + '\n')
+          all_kept = all(v['status'] == 'kept_old' for v in s.values())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"all_kept={'true' if all_kept else 'false'}\n")
+          PY
+          mv products.new.json products.json
+
+      - name: 바뀐 내용 저장
+        if: steps.run.outputs.all_kept == 'false'
+        run: |
+          if git diff --quiet -- products.json; then
+            echo "바뀐 내용이 없어요."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add products.json
+          git commit -m "카페 메뉴 월간 업데이트 $(TZ=Asia/Seoul date +%Y-%m)"
+          git push
+
+      - name: 다섯 곳 모두 실패
+        if: steps.run.outputs.all_kept == 'true'
+        run: |
+          echo "::error::카페 다섯 곳 모두 메뉴를 받지 못해 기존 값을 그대로 뒀어요. 사이트 구조가 바뀌었을 수 있어요."
+          exit 1
